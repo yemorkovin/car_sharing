@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  # Laravel + Apache
+  app:
+    build: .
+    container_name: carsharing-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "80:80"
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_DATABASE=carsharing
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=secret
+      - APP_URL=http://localhost
+    depends_on:
+      - postgres
+    command: >
+      sh -c "
+        # Включаем модуль rewrite
+        a2enmod rewrite &&
+        
+        # Копируем простую конфигурацию Apache
+        echo '<VirtualHost *:80>' > /etc/apache2/sites-available/000-default.conf &&
+        echo '  DocumentRoot /var/www/html/public' >> /etc/apache2/sites-available/000-default.conf &&
+        echo '  <Directory /var/www/html/public>' >> /etc/apache2/sites-available/000-default.conf &&
+        echo '    AllowOverride All' >> /etc/apache2/sites-available/000-default.conf &&
+        echo '    Require all granted' >> /etc/apache2/sites-available/000-default.conf &&
+        echo '  </Directory>' >> /etc/apache2/sites-available/000-default.conf &&
+        echo '</VirtualHost>' >> /etc/apache2/sites-available/000-default.conf &&
+        
+        # Настраиваем Apache для Laravel
+        echo '<Directory /var/www/html>' >> /etc/apache2/apache2.conf &&
+        echo '  Options Indexes FollowSymLinks' >> /etc/apache2/apache2.conf &&
+        echo '  AllowOverride All' >> /etc/apache2/apache2.conf &&
+        echo '  Require all granted' >> /etc/apache2/apache2.conf &&
+        echo '</Directory>' >> /etc/apache2/apache2.conf &&
+        
+        # Запускаем Apache
+        apache2-foreground
+      "
+
+  # PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: carsharing-db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=carsharing
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Node.js для Vite
+  node:
+    image: node:20-alpine
+    container_name: carsharing-node
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - node_modules:/var/www/html/node_modules
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev"
+
+volumes:
+  postgres_data:
+  node_modules:

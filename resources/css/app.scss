@@ -1,0 +1,60 @@
+// Bootstrap 5
+@import 'bootstrap/scss/bootstrap';
+
+// Bootstrap Icons
+@import 'bootstrap-icons';
+
+// Ваши кастомные стили
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.card {
+    transition: transform 0.3s ease;
+    
+    &:hover {
+        transform: translateY(-5px);
+    }
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.alert {
+    border: none;
+    border-radius: 10px;
+}
+
+.table {
+    th {
+        font-weight: 600;
+    }
+}
+
+// Кастомные переменные Bootstrap (опционально)
+:root {
+    --bs-primary: #4361ee;
+    --bs-success: #4cc9f0;
+    --bs-info: #4895ef;
+    --bs-warning: #f72585;
+    --bs-danger: #e63946;
+}
+
+// Адаптивность
+@media (max-width: 768px) {
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    .display-4 {
+        font-size: 2.5rem;
+    }
+}
